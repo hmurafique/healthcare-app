@@ -1,0 +1,89 @@
+version: "3.8"
+
+services:
+  # ---------- AUTH SERVICE ----------
+  auth-service:
+    build: ./backend/auth-service
+    container_name: auth-service
+    ports:
+      - "4001:4001"
+    environment:
+      - PORT=4001
+      - MONGO_URI=mongodb://mongo-auth:27017/authdb
+    depends_on:
+      - mongo-auth
+
+  mongo-auth:
+    image: mongo:6
+    container_name: mongo-auth
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-auth-data:/data/db
+
+  # ---------- PATIENT SERVICE ----------
+  patient-service:
+    build: ./backend/patient-service
+    container_name: patient-service
+    ports:
+      - "4002:4002"
+    environment:
+      - PORT=4002
+      - MONGO_URI=mongodb://mongo-patient:27017/patientdb
+    depends_on:
+      - mongo-patient
+
+  mongo-patient:
+    image: mongo:6
+    container_name: mongo-patient
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-patient-data:/data/db
+
+  # ---------- APPOINTMENT SERVICE ----------
+  appointment-service:
+    build: ./backend/appointment-service
+    container_name: appointment-service
+    ports:
+      - "4003:4003"
+    environment:
+      - PORT=4003
+      - MONGO_URI=mongodb://mongo-appointment:27017/appointmentdb
+    depends_on:
+      - mongo-appointment
+
+  mongo-appointment:
+    image: mongo:6
+    container_name: mongo-appointment
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-appointment-data:/data/db
+
+  # ---------- NOTIFICATION SERVICE ----------
+  notification-service:
+    build: ./backend/notification-service
+    container_name: notification-service
+    ports:
+      - "4004:4004"
+    environment:
+      - PORT=4004
+
+  # ---------- FRONTEND ----------
+  healthcare-frontend:
+    build: ./frontend/healthcare-frontend
+    container_name: healthcare-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_AUTH_API=http://localhost:4001/api/auth
+      - REACT_APP_PATIENT_API=http://localhost:4002/api/patients
+      - REACT_APP_APPOINTMENT_API=http://localhost:4003/api/appointments
+      - REACT_APP_NOTIFICATION_API=http://localhost:4004/api/notifications
+
+# ---------- VOLUMES ----------
+volumes:
+  mongo-auth-data:
+  mongo-patient-data:
+  mongo-appointment-data:
